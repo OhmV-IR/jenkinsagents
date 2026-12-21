@@ -7,6 +7,13 @@ network namespace with, so it can reach the Perforce server's private CIDR route
 
 Copy `example.env` to `.env` and fill in `AGENT_NAME`, `AGENT_SECRET` and the `WARP_*` values.
 
+The images are pulled from GHCR. While the packages are private, log in once on the host with a GitHub classic
+personal access token that has the `read:packages` scope (it asks for the token as the password):
+
+```
+docker login ghcr.io -u <github-username>
+```
+
 ## Run
 
 On a normal Linux host with the Sysbox runtime installed:

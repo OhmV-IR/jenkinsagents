@@ -11,14 +11,14 @@ pipeline {
                     steps {
                         checkout scm
                         // epic_github_token: Secret text, a GitHub token of an account linked to Epic (EpicGames/UnrealEngine access).
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             sh 'docker build -t jenkins-agent-linux:latest -f linux/Dockerfile linux'
-                            sh "docker tag jenkins-agent-linux:latest localhost:5000/jenkins-agent-linux:latest"
-                            sh "docker push localhost:5000/jenkins-agent-linux:latest"
+                            sh "docker tag jenkins-agent-linux:latest ghcr.io/ohmv-ir/jenkins-agent-linux:latest"
+                            sh "docker push ghcr.io/ohmv-ir/jenkins-agent-linux:latest"
 
                             sh "docker build -t jenkins-agent-linux-ndind:latest -f ndind/Dockerfile ndind"
-                            sh "docker tag jenkins-agent-linux-ndind:latest localhost:5000/jenkins-agent-linux-ndind:latest"
-                            sh "docker push localhost:5000/jenkins-agent-linux-ndind:latest"
+                            sh "docker tag jenkins-agent-linux-ndind:latest ghcr.io/ohmv-ir/jenkins-agent-linux-ndind:latest"
+                            sh "docker push ghcr.io/ohmv-ir/jenkins-agent-linux-ndind:latest"
                         }
                     }
                     post {
@@ -36,10 +36,10 @@ pipeline {
                     agent { label 'docker-linux' }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             sh "docker build -t p4-server:latest -f p4/Dockerfile p4"
-                            sh "docker tag p4-server:latest localhost:5000/p4-server:latest"
-                            sh "docker push localhost:5000/p4-server:latest"
+                            sh "docker tag p4-server:latest ghcr.io/ohmv-ir/p4-server:latest"
+                            sh "docker push ghcr.io/ohmv-ir/p4-server:latest"
                         }
                     }
                 }
@@ -47,10 +47,10 @@ pipeline {
                     agent { label 'docker-linux' }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             sh "docker build -t warp-sidecar:latest -f warp/Dockerfile warp"
-                            sh "docker tag warp-sidecar:latest localhost:5000/warp-sidecar:latest"
-                            sh "docker push localhost:5000/warp-sidecar:latest"
+                            sh "docker tag warp-sidecar:latest ghcr.io/ohmv-ir/warp-sidecar:latest"
+                            sh "docker push ghcr.io/ohmv-ir/warp-sidecar:latest"
                         }
                     }
                 }
@@ -61,10 +61,10 @@ pipeline {
                     }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             bat 'docker build --isolation=process -t jenkins-agent-windows:latest -f windows/Dockerfile windows'
-                            bat "docker tag jenkins-agent-windows:latest localhost:5000/jenkins-agent-windows:latest"
-                            bat "docker push localhost:5000/jenkins-agent-windows:latest"
+                            bat "docker tag jenkins-agent-windows:latest ghcr.io/ohmv-ir/jenkins-agent-windows:latest"
+                            bat "docker push ghcr.io/ohmv-ir/jenkins-agent-windows:latest"
                         }
                     }
                     post {
@@ -79,10 +79,10 @@ pipeline {
                     agent { label 'docker-linux' }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             sh "docker build -t jenkins-controller:latest -f controller/Dockerfile controller"
-                            sh "docker tag jenkins-controller:latest localhost:5000/jenkins-controller:latest"
-                            sh "docker push localhost:5000/jenkins-controller:latest"
+                            sh "docker tag jenkins-controller:latest ghcr.io/ohmv-ir/jenkins-controller:latest"
+                            sh "docker push ghcr.io/ohmv-ir/jenkins-controller:latest"
                         }
                     }
                 }
@@ -90,10 +90,10 @@ pipeline {
                     agent { label 'docker-linux' }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             sh "docker build -t backrest:latest -f backrest/Dockerfile backrest"
-                            sh "docker tag backrest:latest localhost:5000/backrest:latest"
-                            sh "docker push localhost:5000/backrest:latest"
+                            sh "docker tag backrest:latest ghcr.io/ohmv-ir/backrest:latest"
+                            sh "docker push ghcr.io/ohmv-ir/backrest:latest"
                         }
                     }
                 }
@@ -105,11 +105,11 @@ pipeline {
                     }
                     steps {
                         checkout scm
-                        withDockerRegistry(credentialsId: 'docker_server_priv_registry', url: 'https://localhost:5000') {
+                        withDockerRegistry(credentialsId: 'ghcr_credentials', url: 'https://ghcr.io') {
                             // --pull so a rebuild picks up upstream 17.x point releases behind the same tag.
                             sh 'docker build --pull --build-arg TAG=$OP_TAG -t openproject:$OP_TAG -f openproject/Dockerfile openproject'
-                            sh 'docker tag openproject:$OP_TAG localhost:5000/openproject:$OP_TAG'
-                            sh 'docker push localhost:5000/openproject:$OP_TAG'
+                            sh 'docker tag openproject:$OP_TAG ghcr.io/ohmv-ir/openproject:$OP_TAG'
+                            sh 'docker push ghcr.io/ohmv-ir/openproject:$OP_TAG'
                         }
                     }
                 }

@@ -5,7 +5,7 @@
 # file points p4.ohmvir.dev there (see the Dockerfile; extra_hosts does nothing for Windows containers).
 services:
   jenkins-agent:
-    image: registry.ohmvir.dev/jenkins-agent-windows:latest
+    image: ghcr.io/ohmv-ir/jenkins-agent-windows:latest
     container_name: new-laptop-container
     restart: unless-stopped
     isolation: process

@@ -6,7 +6,7 @@
 # compose needs the file to exist on every start, so keep it or replace its content with anything).
 services:
   p4d:
-    image: registry.ohmvir.dev/p4-server:latest
+    image: ghcr.io/ohmv-ir/p4-server:latest
     container_name: p4-server
     restart: unless-stopped
     ports:

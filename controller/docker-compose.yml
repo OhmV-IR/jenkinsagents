@@ -1,6 +1,6 @@
 services:
   jenkins-controller:
-    image: registry.ohmvir.dev/jenkins-controller:latest
+    image: ghcr.io/ohmv-ir/jenkins-controller:latest
     container_name: jenkins-controller
     restart: unless-stopped
     ports:

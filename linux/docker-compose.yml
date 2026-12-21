@@ -8,7 +8,7 @@
 services:
   warp:
     build: ../warp
-    image: registry.ohmvir.dev/warp-sidecar:latest
+    image: ghcr.io/ohmv-ir/warp-sidecar:latest
     container_name: new-laptop-linux-warp
     restart: unless-stopped
     cap_add:
@@ -27,7 +27,7 @@ services:
       - warp-data:/var/lib/cloudflare-warp
 
   jenkins-agent:
-    image: registry.ohmvir.dev/jenkins-agent-linux:latest
+    image: ghcr.io/ohmv-ir/jenkins-agent-linux:latest
     container_name: new-laptop-linux-container
     restart: unless-stopped
     runtime: sysbox-runc

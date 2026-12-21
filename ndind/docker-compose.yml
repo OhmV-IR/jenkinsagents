@@ -8,7 +8,7 @@
 services:
   warp:
     build: ../warp
-    image: registry.ohmvir.dev/warp-sidecar:latest
+    image: ghcr.io/ohmv-ir/warp-sidecar:latest
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
@@ -26,7 +26,7 @@ services:
       - warp-data:/var/lib/cloudflare-warp
 
   jenkins-agent:
-    image: registry.ohmvir.dev/jenkins-agent-linux-ndind:latest
+    image: ghcr.io/ohmv-ir/jenkins-agent-linux-ndind:latest
     restart: unless-stopped
     init: true
     network_mode: "service:warp"
