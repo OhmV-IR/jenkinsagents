@@ -61,6 +61,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The image does not fit in what C: has free (under 30 GB), where Docker keeps it by default; running
+      # out shows up as installers dying and DLLs failing to load. D: has about 150 GB. size raises the
+      # limit of a build container's own disk.
+      - name: Move Docker storage to D:
+        run: |
+          Stop-Service docker
+          @{ hosts = @('npipe://'); 'data-root' = 'D:\docker'; 'storage-opts' = @('size=120GB') } |
+            ConvertTo-Json | Set-Content C:\ProgramData\docker\config\daemon.json
+          Start-Service docker
+          docker info
+
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
