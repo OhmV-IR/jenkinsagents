@@ -7,9 +7,9 @@ param(
     [Parameter(Mandatory)][int]$TimeoutMinutes
 )
 $ErrorActionPreference = 'Stop'
-# After the VS Build Tools install, this session can fail to load modules and DLLs it has not used yet
-# ('Write-Host' is not recognized; then, from Write-Host, unable to load iphlpapi.dll). So load the
-# modules first, and print with [Console]::WriteLine.
+# A build that runs out of disk can leave this session unable to load modules and DLLs it has not used
+# yet, which hides the installer's exit code. So load the modules first, and print with
+# [Console]::WriteLine (Write-Host needs a DLL of its own).
 Import-Module Microsoft.PowerShell.Utility, CimCmdlets
 
 function Show-Processes {
