@@ -68,6 +68,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build jenkins-agent-windows
+        # Under the job's limit: a job that hits its own limit is cancelled and its log is lost.
+        timeout-minutes: 340
         run: docker build --isolation=process -t "$env:REGISTRY/jenkins-agent-windows:latest" -f windows/Dockerfile windows
 
       - name: Push jenkins-agent-windows

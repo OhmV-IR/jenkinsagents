@@ -12,16 +12,17 @@ RUN Set-ExecutionPolicy Bypass -Scope Process -Force; \
 
 # 2. Install git (the engine build clones with it). Only what the engine build needs goes in base, as
 # any change to base rebuilds every engine; the other tools are installed in the final stage.
-RUN choco install -y git
+RUN choco install -y --no-progress git
 RUN git config --system core.longpaths true
 
 # 3. Install VS 2026 Build Tools (exit code 3010 = installed, reboot required)
 RUN mkdir C:\TEMP
 COPY .vsconfig C:/TEMP/.vsconfig
+COPY run-installer.ps1 C:/TEMP/run-installer.ps1
 
 RUN curl.exe -fSL --retry 5 -o C:\TEMP\vs_buildtools.exe https://aka.ms/vs/stable/vs_buildtools.exe; \
     if ($LASTEXITCODE -ne 0) { throw ('vs_buildtools download failed, curl exit code ' + $LASTEXITCODE) }; \
-    $p = Start-Process -FilePath C:\TEMP\vs_buildtools.exe -Wait -PassThru -ArgumentList @( \
+    C:\TEMP\run-installer.ps1 -FilePath C:\TEMP\vs_buildtools.exe -TimeoutMinutes 90 -ArgumentList @( \
         '--quiet', '--wait', '--norestart', '--nocache', \
         '--installPath', 'C:\BuildTools', \
         '--config', 'C:\TEMP\.vsconfig', \
@@ -29,7 +30,7 @@ RUN curl.exe -fSL --retry 5 -o C:\TEMP\vs_buildtools.exe https://aka.ms/vs/stabl
         '--remove', 'Microsoft.VisualStudio.Component.Windows10SDK.10586', \
         '--remove', 'Microsoft.VisualStudio.Component.Windows10SDK.14393', \
         '--remove', 'Microsoft.VisualStudio.Component.Windows81SDK'); \
-    if ($p.ExitCode -notin 0,3010) { throw ('vs_buildtools.exe failed with exit code ' + $p.ExitCode) }; \
+    if (-not (Test-Path C:\BuildTools\VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe)) { throw 'cl.exe missing after installing VS Build Tools' }; \
     Remove-Item C:\TEMP\vs_buildtools.exe
 # The VS Windows SDK component does not include the SDK's "Debugging Tools for Windows" feature, which is
 # the only thing that ships PDBCopy.exe. The installed build's Win64 strip step needs it
@@ -37,9 +38,8 @@ RUN curl.exe -fSL --retry 5 -o C:\TEMP\vs_buildtools.exe https://aka.ms/vs/stabl
 # feature from the matching standalone SDK installer (10.0.22621.2428).
 RUN curl.exe -fsSL --retry 5 -o C:\TEMP\winsdksetup.exe https://go.microsoft.com/fwlink/?linkid=2250105; \
     if ($LASTEXITCODE) { throw 'winsdksetup download failed' }; \
-    $p = Start-Process C:\TEMP\winsdksetup.exe -Wait -PassThru -ArgumentList @( \
+    C:\TEMP\run-installer.ps1 -FilePath C:\TEMP\winsdksetup.exe -TimeoutMinutes 30 -ArgumentList @( \
         '/features', 'OptionId.WindowsDesktopDebuggers', '/quiet', '/norestart', '/ceip', 'off'); \
-    if ($p.ExitCode -notin 0, 3010) { throw "winsdksetup.exe exited with $($p.ExitCode); see the logs in $env:TEMP" }; \
     Remove-Item C:\TEMP\winsdksetup.exe; \
     if (-not (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\PDBCopy.exe')) { throw 'PDBCopy.exe missing after installing Windows SDK debugging tools' }
 RUN New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\rc.exe' -Force; New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\rc.exe' -Name 'MitigationOptions' -Value 2 -PropertyType QWord -Force
@@ -47,7 +47,7 @@ RUN New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image Fil
 ENV UE_ROOT="C:\UnrealEngine"
 
 # Basic build dependencies of the agent's jobs; temurin25 is the JDK the agent runs on.
-RUN choco install -y cmake ninja curl temurin25 make python312 wget 7zip.install
+RUN choco install -y --no-progress cmake ninja curl temurin25 make python312 wget 7zip.install
 
 # Setup Jenkins User
 RUN net user jenkins /add /passwordreq:no; \
