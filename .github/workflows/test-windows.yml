@@ -1,0 +1,19 @@
+# Temporary: remove before merging.
+name: Test Windows agent build
+
+on:
+  push:
+    branches: [fix/windows-agent-build]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-agent:
+    runs-on: windows-2025
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build jenkins-agent-windows
+        timeout-minutes: 340
+        run: docker build --isolation=process -t jenkins-agent-windows:test -f windows/Dockerfile windows
