@@ -7,6 +7,9 @@ param(
     [Parameter(Mandatory)][int]$TimeoutMinutes
 )
 $ErrorActionPreference = 'Stop'
+# Load these before the installer runs: after the VS Build Tools install, this session can no longer
+# load them on first use ('Write-Host' is not recognized).
+Import-Module Microsoft.PowerShell.Utility, CimCmdlets
 
 function Show-Processes {
     Get-CimInstance Win32_Process |
