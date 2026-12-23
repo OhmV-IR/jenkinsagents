@@ -64,7 +64,7 @@ jobs:
       # The image does not fit in what C: has free (under 30 GB), where Docker keeps it by default; running
       # out shows up as installers dying and DLLs failing to load. D: has about 150 GB. size raises the
       # limit of a build container's own disk.
-      - name: Move Docker storage to D:
+      - name: Move Docker storage to the D drive
         run: |
           Stop-Service docker
           @{ hosts = @('npipe://'); 'data-root' = 'D:\docker'; 'storage-opts' = @('size=120GB') } |
