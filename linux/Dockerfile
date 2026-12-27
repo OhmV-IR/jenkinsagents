@@ -85,6 +85,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     update-alternatives --set javac /usr/lib/jvm/java-21-openjdk-amd64/bin/javac && \
     rm -rf /var/lib/apt/lists/*
 
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-multilib nodejs npm && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/cppcheck-1.5.3 && \
+    /opt/cppcheck-1.5.3/bin/pip install cppcheck==1.5.3 && \
+    ln -s /opt/cppcheck-1.5.3/bin/cppcheck /usr/local/bin/cppcheck-1.5.3
+
 # apt lists are kept on purpose here: with install_all_prerequisites, eim may still
 # `sudo apt-get install` anything it finds missing.
 ARG EIM_VERSION=0.12.2
