@@ -62,14 +62,8 @@ RUN New-Item -ItemType Directory -Path C:\cargo -Force; \
     icacls C:\cargo /grant 'jenkins:(OI)(CI)F' /T; \
     icacls C:\rustup /grant 'jenkins:(OI)(CI)F' /T
 
-ARG EIM_VERSION=0.12.2
-ARG EIM_EXE_SHA256=6FE22437B7BAE5A4EF4A8A0490E067CB02896A20EAFBED8AD56A9E8345347F80
-RUN New-Item -ItemType Directory -Path C:\eim-cli\bin -Force | Out-Null; \
-    curl.exe -fSL --retry 5 -o C:\eim-cli\bin\eim.exe ('https://github.com/espressif/idf-im-ui/releases/download/v' + $env:EIM_VERSION + '/eim-cli-windows-x64.exe'); \
-    if ($LASTEXITCODE -ne 0) { throw ('eim download failed, curl exit code ' + $LASTEXITCODE) }; \
-    if ((Get-FileHash C:\eim-cli\bin\eim.exe -Algorithm SHA256).Hash -ne $env:EIM_EXE_SHA256) { throw 'eim SHA256 mismatch' }
 # C:\Users\jenkins\.dotnet\tools is where `dotnet tool install -g` puts global tools for jenkins.
-RUN [Environment]::SetEnvironmentVariable('Path', 'C:\ProgramData\chocolatey\bin;' + 'C:\eim-cli\bin;' + 'C:\cargo\bin;' + 'C:\Users\jenkins\.dotnet\tools;' + $env:Path, [EnvironmentVariableTarget]::Machine)
+RUN [Environment]::SetEnvironmentVariable('Path', 'C:\ProgramData\chocolatey\bin;' + 'C:\cargo\bin;' + 'C:\Users\jenkins\.dotnet\tools;' + $env:Path, [EnvironmentVariableTarget]::Machine)
 
 # Environment Configuration
 ENV CARGO_HOME="C:\cargo" \
@@ -103,11 +97,6 @@ RUN $base = 'https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc'; \
 # which has the NDK and is the cheaper runner.
 RUN rustup component add rustfmt clippy
 RUN cargo install protoc-gen-prost
-
-# In C:\TEMP rather than the agent's work directory (C:\Users\jenkins).
-COPY eim-config.toml C:/TEMP/eim-config.toml
-RUN eim install --config C:\TEMP\eim-config.toml --non-interactive true
-RUN eim select v5.1.7
 
 ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE="true"
 ENV DOTNET_CLI_TELEMETRY_OPTOUT="true"
