@@ -46,8 +46,9 @@ RUN New-Item -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image Fil
 
 ENV UE_ROOT="C:\UnrealEngine"
 
-# Basic build dependencies of the agent's jobs; temurin25 is the JDK the agent runs on.
-RUN choco install -y --no-progress cmake ninja curl temurin25 make python312 wget 7zip.install
+# Basic build dependencies of the agent's jobs; temurin25 is the JDK the agent runs on. Tools with a version of their own
+# (CMake, Ninja, Rust, buf, ...) are not in the image: Jenkins installs the ones that a job asks for.
+RUN choco install -y --no-progress curl temurin25 make python312 wget 7zip.install
 
 # Setup Jenkins User
 RUN net user jenkins /add /passwordreq:no; \
@@ -56,19 +57,11 @@ RUN net user jenkins /add /passwordreq:no; \
     icacls C:\Users\jenkins /grant 'jenkins:(OI)(CI)F' /T; \
     icacls C:\TEMP /grant 'jenkins:(OI)(CI)F' /T
 
-# Rust toolchain directories
-RUN New-Item -ItemType Directory -Path C:\cargo -Force; \
-    New-Item -ItemType Directory -Path C:\rustup -Force; \
-    icacls C:\cargo /grant 'jenkins:(OI)(CI)F' /T; \
-    icacls C:\rustup /grant 'jenkins:(OI)(CI)F' /T
-
 # C:\Users\jenkins\.dotnet\tools is where `dotnet tool install -g` puts global tools for jenkins.
-RUN [Environment]::SetEnvironmentVariable('Path', 'C:\ProgramData\chocolatey\bin;' + 'C:\cargo\bin;' + 'C:\Users\jenkins\.dotnet\tools;' + $env:Path, [EnvironmentVariableTarget]::Machine)
+RUN [Environment]::SetEnvironmentVariable('Path', 'C:\ProgramData\chocolatey\bin;' + 'C:\Users\jenkins\.dotnet\tools;' + $env:Path, [EnvironmentVariableTarget]::Machine)
 
 # Environment Configuration
-ENV CARGO_HOME="C:\cargo" \
-    RUSTUP_HOME="C:\rustup" \
-    JENKINS_URL="" \
+ENV JENKINS_URL="" \
     AGENT_NAME="" \
     AGENT_SECRET="" \
     AGENT_WORKDIR="C:\Users\jenkins"
@@ -82,34 +75,9 @@ ENV USERPROFILE="C:\Users\jenkins" \
 USER jenkins
 WORKDIR C:\\Users\\jenkins
 
-# Install rust: latest rustup-init, verified against the checksum rustup publishes next to it.
-# The installer is downloaded and deleted in the same step, so it does not stay in a layer.
-RUN $base = 'https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc'; \
-    Invoke-WebRequest -UseBasicParsing -Uri ($base + '/rustup-init.exe') -OutFile C:\TEMP\rustup-init.exe; \
-    $response = Invoke-WebRequest -UseBasicParsing -Uri ($base + '/rustup-init.exe.sha256'); \
-    $shaText = [System.Text.Encoding]::UTF8.GetString($response.Content); \
-    $expected = ($shaText.Trim() -split '\s+')[0]; \
-    if ((Get-FileHash C:\TEMP\rustup-init.exe -Algorithm SHA256).Hash -ne $expected) { throw 'rustup-init.exe SHA256 mismatch' }; \
-    C:\TEMP\rustup-init.exe -y --default-toolchain stable --profile minimal --quiet; \
-    if ($LASTEXITCODE -ne 0) { throw ('rustup-init failed with exit code ' + $LASTEXITCODE) }; \
-    Remove-Item C:\TEMP\rustup-init.exe
-# No targets besides the host's (x86_64-pc-windows-msvc): Android targets are built on the Linux agent,
-# which has the NDK and is the cheaper runner.
-RUN rustup component add rustfmt clippy
-RUN cargo install protoc-gen-prost
-
 ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE="true"
 ENV DOTNET_CLI_TELEMETRY_OPTOUT="true"
 ENV DOTNET_NOLOGO="true"
-
-ENV BUF_MAJOR=1
-COPY install-buf.ps1 C:/temp/install-buf.ps1
-RUN C:/temp/install-buf.ps1 -BufMajor $env:BUF_MAJOR; Remove-Item C:/temp/install-buf.ps1
-# On the machine Path, like the tools above: not with ENV PATH, as the base image sets no PATH in its config,
-# so ${PATH} expands to nothing and every later RUN loses powershell.
-USER ContainerAdministrator
-RUN [Environment]::SetEnvironmentVariable('Path', 'C:\buf;' + [Environment]::GetEnvironmentVariable('Path', [EnvironmentVariableTarget]::Machine), [EnvironmentVariableTarget]::Machine)
-USER jenkins
 
 # cloudflared, to reach the Perforce server. It is only reachable through Cloudflare, and Windows containers
 # cannot run the WARP client the Linux agents use (they cannot load its tunnel driver), so the entrypoint

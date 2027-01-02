@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The agent image (Android SDK and NDK, Rust, .NET, ...) needs more than the runner leaves free.
+      # In case the agent image needs more than the runner leaves free.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache
