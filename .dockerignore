@@ -1,5 +1,4 @@
-# The linux and windows agent images build from the repository root (to share esp-idf/), so keep
-# everything they don't COPY out of the context.
+# For builds that use the repository root as their context. Every image builds from its own folder.
 .git
 **/*~
 **/.env

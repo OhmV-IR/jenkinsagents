@@ -90,27 +90,12 @@ RUN python3 -m venv /opt/cppcheck-1.5.3 && \
     /opt/cppcheck-1.5.3/bin/pip install cppcheck==1.5.3 && \
     ln -s /opt/cppcheck-1.5.3/bin/cppcheck /usr/local/bin/cppcheck-1.5.3
 
-# apt lists are kept on purpose here: with install_all_prerequisites, eim may still
-# `sudo apt-get install` anything it finds missing.
-ARG EIM_VERSION=0.12.2
-ARG EIM_DEB_SHA256=15efb2ddf24cdcc3dfd766fa0cf0b53656137a2dd0f85117c22dbe50afdb1bd1
-RUN apt-get update && apt-get install -y --no-install-recommends python3-pip && \
-    curl -fsSL -o /tmp/eim-cli.deb \
-        "https://github.com/espressif/idf-im-ui/releases/download/v${EIM_VERSION}/eim-cli-linux-x64.deb" && \
-    echo "${EIM_DEB_SHA256}  /tmp/eim-cli.deb" | sha256sum -c - && \
-    apt-get install -y --no-install-recommends /tmp/eim-cli.deb && \
-    rm /tmp/eim-cli.deb && \
-    mkdir -p /etc/udev/rules.d/ # eim installs openocd udev rules here, so the directory must exist
+# What ESP-IDF needs from the system. ESP-IDF itself is not in the image: Jenkins installs the version that a job asks for,
+# but never system packages. It also needs bison, flex, git, libssl-dev, python3-venv and wget from above and cmake from below.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ccache dfu-util gperf libffi-dev libusb-1.0-0 python3-pip && \
+    rm -rf /var/lib/apt/lists/*
 
-USER jenkins
-WORKDIR /home/jenkins
-
-# The config is bind-mounted for this step only, so it never lands in a layer or the agent's directories.
-RUN --mount=type=bind,source=eim-config.toml,target=/tmp/eim-config.toml \
-    eim install --config /tmp/eim-config.toml --non-interactive true
-RUN eim select v5.1.7
-
-USER root
 ENV RUSTUP_HOME="/rustup"
 ENV CARGO_HOME="/cargo"
 ENV PATH="/cargo/bin:${PATH}"
@@ -118,6 +103,7 @@ ENV PATH="/cargo/bin:${PATH}"
 RUN install -d -o jenkins -g jenkins "${RUSTUP_HOME}" "${CARGO_HOME}"
 
 USER jenkins
+WORKDIR /home/jenkins
 # Latest rustup-init, verified against the checksum rustup publishes next to it.
 RUN set -eu; \
     base=https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu; \
