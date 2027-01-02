@@ -50,6 +50,11 @@ services:
       UE_ROOT: "/opt/unrealengine"
     volumes:
       - /opt/unrealengine:/opt/unrealengine
+      - jenkins-tools:/home/jenkins/tools
 
 volumes:
   warp-data:
+  # The tools that Jenkins installs when a job needs them, so that a new container does not download them again. The name is
+  # fixed, so that all Linux agents on this host (linux/ and ndind/) share it.
+  jenkins-tools:
+    name: jenkins-tools-linux
