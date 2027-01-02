@@ -19,3 +19,15 @@ services:
       TUNNEL_SERVICE_TOKEN_SECRET: "${P4_ACCESS_CLIENT_SECRET:?set P4_ACCESS_CLIENT_SECRET in .env}"
     volumes:
       - "C:\\Program Files\\Epic Games\\:C:\\UnrealEngine"
+      - "jenkins-tools:C:\\Users\\jenkins\\tools"
+
+volumes:
+  # The tools that Jenkins installs when a job needs them, so that a new container does not download them again. Docker gives
+  # a new volume on Windows to administrators only, and the agent runs as jenkins without elevation. So run this once per
+  # host, in PowerShell as administrator:
+  #   docker volume create jenkins-tools-windows
+  #   icacls (docker volume inspect -f '{{.Mountpoint}}' jenkins-tools-windows) /grant '*S-1-5-11:(OI)(CI)M'
+  # S-1-5-11 is Authenticated Users: the jenkins account exists only in the container, so the host cannot name it.
+  jenkins-tools:
+    name: jenkins-tools-windows
+    external: true

@@ -203,6 +203,10 @@ ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE="true"
 ENV DOTNET_CLI_TELEMETRY_OPTOUT="true"
 ENV DOTNET_NOLOGO="true"
 
+# Jenkins installs tools in the folder "tools" of AGENT_WORKDIR. docker-compose.yml mounts a volume there. A new volume takes
+# the owner of this folder, so without it, jenkins could not write to the volume.
+RUN install -d -o jenkins -g jenkins /home/jenkins/tools
+
 # Outside /home/jenkins (AGENT_WORKDIR), so a volume mounted there cannot hide it.
 COPY --chmod=0755 jenkins-agent-entrypoint.sh /usr/local/bin/jenkins-agent-entrypoint.sh
 

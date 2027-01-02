@@ -2,6 +2,9 @@ pipeline {
     agent none
     stages {
         stage("Build docker images"){
+            // Every stage below publishes the tag that the agents and servers run, so a branch or pull request that is not
+            // merged yet must not get here.
+            when { branch 'master' }
             parallel {
                 stage("Build linux docker image"){
                     agent { label 'docker-linux' }

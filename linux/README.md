@@ -22,6 +22,10 @@ On a normal Linux host with the Sysbox runtime installed:
 docker compose up -d
 ```
 
+Tools that Jenkins installs when a job needs them go into the volume `jenkins-tools-linux`, which all Linux agents on
+the host share. It survives `docker compose down` and new images. To start over with an empty one, stop the agents and run
+`docker volume rm jenkins-tools-linux`.
+
 ### WSL2
 
 Sysbox cannot run on WSL2 (the WSL init already holds a seccomp user-notification listener, so
